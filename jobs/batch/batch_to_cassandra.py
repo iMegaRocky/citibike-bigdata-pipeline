@@ -1,5 +1,5 @@
 """Rôle    : charger les tables gold dans Cassandra (T13).
-Entrées : /bikeflow/gold/{daily_summary,top_routes,station_hourly_profile} et /bikeflow/silver/stations
+Entrées : /bikeflow/gold/{hourly_usage,daily_summary,top_routes,station_hourly_profile} et /bikeflow/silver/stations
 Sorties : keyspace bikeflow, tables du même nom (réécriture sans doublon : mêmes clés).
 Lancement :
     spark-submit --packages com.datastax.spark:spark-cassandra-connector_2.12:3.5.1 \
@@ -28,6 +28,8 @@ def main():
                        "avg_departures", "avg_arrivals", "avg_net_flow"))
     tables = {
         "station_hourly_profile": profile,
+        "hourly_usage": gold("hourly_usage").select(
+            "year_month", "hour", "weekday", "member_casual", "trips"),
         "daily_summary": gold("daily_summary").select(
             "year_month", "day", "trips", "member_share", "electric_share", "avg_duration_min"),
         "top_routes": gold("top_routes").select(
